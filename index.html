@@ -106,6 +106,12 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   td.sm { font-size: 13px; color: var(--muted); }
   .chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 20px; background: var(--soft); color: var(--blue); margin: 1px 2px; white-space: nowrap; }
+  .dyn { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+  .dyn .dh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .dyn .dh b { font-size: 17px; }
+  .dyn .desc { color: var(--muted); font-size: 13px; margin: 6px 0; }
+  .dyn .rows { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 4px 10px; font-size: 14px; }
+  .dyn .rows .k { color: var(--muted); }
   .chip.green { background: var(--hit); color: var(--grd); } .chip.grey { background: transparent; border: 1px solid var(--line); color: var(--muted); }
   details summary { cursor: pointer; color: var(--blue); font-weight: 600; margin-bottom: 8px; }
   tr.clickrow { cursor: pointer; } tr.clickrow:hover td { background: var(--soft); }
@@ -134,6 +140,7 @@ function track(name, title) {
   try { if (gcReady) window.goatcounter.count(e); else if (gcWait.length < 20) gcWait.push(e); } catch (_) {}
 }
 </script>
+<script src="game-names.js"></script>
 <script data-goatcounter="https://daisuk.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcStart()"></script>
 </head>
 <body>
@@ -147,7 +154,7 @@ function track(name, title) {
       <h1><small>模拟人生4</small>存档查看器</h1>
     </div>
     <button class="lang" id="lang">EN</button>
-    <p class="sub">查看存档里的族谱、模拟市民信息、城镇用地和家庭，还可以把族谱导出为 GEDCOM（.ged）文件，导入 Ahnenblatt、Gramps 等族谱软件。</p>
+    <p class="sub">查看存档里的族谱、模拟市民信息、城镇用地和家庭，还可以把族谱导出为 GEDCOM（.ged）文件，导入其他族谱软件。</p>
   </div>
 </header>
 <main>
@@ -171,6 +178,7 @@ function track(name, title) {
       <button data-tab="sims">小人</button>
       <button data-tab="lots">城镇与用地</button>
       <button data-tab="hh" data-en="Households">家庭</button>
+      <button data-tab="dyn">世家</button>
       <button data-tab="export">导出 GEDCOM</button>
     </nav>
     <div class="panel on" data-panel="tree">
@@ -275,6 +283,14 @@ function track(name, title) {
       </div>
     </div>
 
+    <div class="panel" data-panel="dyn">
+      <div class="card">
+        <h2>世家</h2>
+        <p class="count" id="dynCount"></p>
+        <div id="dynBody"></div>
+      </div>
+    </div>
+
     <div class="panel" data-panel="export">
     <div class="card opts">
       <h2>导出范围</h2>
@@ -307,16 +323,6 @@ function track(name, title) {
         <tbody id="tbody"></tbody>
       </table></div>
     </div>
-  <div class="card help">
-    <h2>导入 Ahnenblatt</h2>
-    <ol>
-      <li>打开 Ahnenblatt，选择 <b>Datei → Öffnen</b>（文件 → 打开）。英文界面是 File → Open。</li>
-      <li>文件类型选 GEDCOM（*.ged），选中下载的文件。</li>
-      <li>如果中文名字显示成乱码，在导入设置里把字符集选为 UTF-8。</li>
-    </ol>
-    <p class="hint" style="color:var(--muted);font-size:13px;margin:8px 0 0">
-      小人的年龄段、所属家庭和 Sim ID 会写在每个人的备注里。游戏不记录出生和死亡日期，所以去世的小人只标记为“已去世”。</p>
-  </div>
     </div>
   </section>
 
@@ -330,7 +336,7 @@ function track(name, title) {
 const EN = {
  "模拟人生4": "The Sims 4",
  "存档查看器": "Save Viewer",
- "查看存档里的族谱、模拟市民信息、城镇用地和家庭，还可以把族谱导出为 GEDCOM（.ged）文件，导入 Ahnenblatt、Gramps 等族谱软件。": "View the family trees, Sim details, towns, lots and households in your save. You can also export the family tree as a GEDCOM (.ged) file for genealogy software such as Ahnenblatt or Gramps.",
+ "查看存档里的族谱、模拟市民信息、城镇用地和家庭，还可以把族谱导出为 GEDCOM（.ged）文件，导入其他族谱软件。": "View the family trees, Sim details, towns, lots and households in your save. You can also export the family tree as a GEDCOM (.ged) file for other genealogy software.",
  "点击选择或拖入存档文件（.save）": "Click to choose a save file (.save), or drop it here",
  "存档位置：": "Save location: ",
  "文档\\Electronic Arts\\The Sims 4\\saves\\": "Documents\\Electronic Arts\\The Sims 4\\saves\\",
@@ -342,6 +348,7 @@ const EN = {
  "小人": "Sims",
  "城镇与用地": "Towns and Lots",
  "家庭": "Household",
+ "世家": "Dynasties",
  "导出 GEDCOM": "Export GEDCOM",
  "族谱查看": "Family Tree",
  "搜索小人，以他为中心查看": "Search for a Sim",
@@ -456,8 +463,6 @@ const EN = {
  "状态": "Status",
  "父母": "Parents",
  "配偶": "Spouse",
- "导入 Ahnenblatt": "Import into Ahnenblatt",
- "打开 Ahnenblatt，选择": "Open Ahnenblatt and choose ",
  "Datei → Öffnen": "File → Open",
  "（文件 → 打开）。英文界面是 File → Open。": ". In the German version it is Datei → Öffnen.",
  "文件类型选 GEDCOM（*.ged），选中下载的文件。": "Choose GEDCOM (*.ged) as the file type, then pick the file you downloaded.",
@@ -785,6 +790,25 @@ const S4G = (() => {
       }
     } catch (e) { /* older saves have no family tree service */ }
     const model = build(sims, graph, log, ftree);
+    // dynasties (Royalty & Legacy): gameplay_data 60 > 1
+    model.dynasties = [];
+    try {
+      const slot = sub(b, first(top, 2)), gpd = slot && sub(b, first(slot, 8)), ds = gpd && sub(b, first(gpd, 60));
+      const f64s = (list) => { const out = []; for (const e of list) { if (e.wt === 1) out.push(u64(b, e)); else if (e.wt === 2) for (let p = e.s; p + 8 <= e.e; p += 8) out.push(u64(b, { wt: 1, s: p })); } return out; };
+      const idOf = (e) => { const v = u64(b, e); return v && v !== '0' ? v : null; };
+      for (const de of all(ds, 1)) {
+        const d = sub(b, de); if (!d) continue;
+        const pv = num(b, first(d, 13));
+        model.dynasties.push({
+          id: u64(b, first(d, 1)), name: str(b, first(d, 2)), desc: str(b, first(d, 10)), head: idOf(first(d, 4)), heir: idOf(first(d, 5)),
+          members: all(d, 6).map(me => { const m = sub(b, me); return { id: u64(b, first(m, 1)), rank: num(b, first(m, 4)) || 0, black: num(b, first(m, 6)) === 1 }; }),
+          values: f64s(all(d, 7)), allies: f64s(all(d, 8)), rivals: f64s(all(d, 9)),
+          // unlocked perks sit in the bucks entry 294913 > 3 > 1
+          perks: all(d, 12).map(e => sub(b, e)).filter(x => x && num(b, first(x, 1)) === 294913).flatMap(x => all(x, 3).map(pe => u64(b, first(sub(b, pe), 1)))).filter(Boolean),
+          prestige: pv == null ? null : new DataView(new Uint32Array([pv >>> 0]).buffer).getFloat32(0, true),
+        });
+      }
+    } catch (e) { /* dynasties are optional */ }
     try { model.world = await loadWorld(b, top, entries, get, sims, log); } catch (e) { console.warn('world', e); model.world = null; }
     return model;
   }
@@ -1085,6 +1109,7 @@ const S4G = (() => {
   const nameOf = (p) => p ? ((p.first || '') + ' ' + (p.last || '')).trim() || (p.inSave ? (p.household ? X('(' + p.household + '家，名字未存档)', '(' + p.household + ' household, name not saved)') : X('(名字未存档)', '(name not saved)')) : X('未知', 'Unknown')) : '';
   const KIND = { human: '人类', alien: '外星人', vampire: '吸血鬼', mermaid: '人鱼', witch: '法师', werewolf: '狼人', fairy: '仙子', ghost: '鬼魂', servo: '机器人', plant: '植物人', reaper: '死神', skeleton: '骷髅', scarecrow: '稻草人' };
   const kindText = (p) => (p.kinds || []).map(k => tr(KIND[k])).join(X('、', ', '));
+  window.kindText = kindText; // the GEDCOM writer in S4G uses it
   const kindCell = (p) => p.kinds && p.kinds.length ? `<span class="chip green">${esc(kindText(p))}</span>` : !p.species || p.species === 1 ? tr('人类') : '';
   const sexLabel = { get M() { return tr('男'); }, get F() { return tr('女'); }, U: '' };
 
@@ -1107,7 +1132,7 @@ const S4G = (() => {
       $('result').classList.remove('hidden');
       $('loader').classList.add('done');
       clearTrail();
-      indexModel(); zoom = 1; focusId = pickDefaultFocus(); initWorld(); initSims(); showTab('tree');
+      indexModel(); zoom = 1; focusId = pickDefaultFocus(); initWorld(); initSims(); initDyn(); showTab('tree');
       doneMsg = () => X('读取完成：', 'Loaded: ') + file.name; status(doneMsg());
       track('save-load', '存档查看器：读取存档');
     } catch (err) {
@@ -1414,6 +1439,39 @@ const S4G = (() => {
   const hhName = (id) => { const h = W() && W().households.get(id); return h ? (h.name || X('(无名家庭)', '(unnamed household)')) : ''; };
   const lotState = (l) => l.household ? 'occ' : l.apartment ? 'apt' : l.emptyLand ? 'empty' : l.residential ? 'vacant' : 'pub';
   let hhOnly = null;
+
+  // ===== dynasties (Royalty & Legacy) =====
+  function perkList(ids) {
+    const P = (window.S4N && S4N.dp) || {}, best = new Map();
+    for (const id of ids || []) { const v = P[id]; if (!v) continue; const g = v[3]; if (!best.has(g) || best.get(g)[2] < v[2]) best.set(g, v); }
+    return [...best.values()].map(v => ({ name: X(v[0] || v[1], v[1] || v[0]) + (v[2] ? X(` ${v[2]} 级`, ` (level ${v[2]})`) : ''), desc: X(v[4] || v[5], v[5] || v[4]) }));
+  }
+  const dynName = (d) => d ? X(`${d.name}世家`, `The ${d.name} Dynasty`) : '';
+  const valName = (id) => { const v = window.S4N && S4N.dv && S4N.dv[id]; return v ? X(v[0] || v[1], v[1] || v[0]) : ''; };
+  function initDyn() {
+    const list = (model && model.dynasties) || [];
+    const btn = document.querySelector('#tabs button[data-tab=dyn]'); if (btn) btn.style.display = list.length ? '' : 'none';
+    if (!list.length) return;
+    const P = model.people, byId = new Map(list.map(d => [d.id, d]));
+    const who = (id) => id && P.has(id) ? `<a href="#" data-focus="${id}">${esc(nameOf(P.get(id)))}</a>` : '';
+    const dn = (ids) => (ids || []).map(id => byId.has(id) ? dynName(byId.get(id)) : '').filter(Boolean).join(LIST());
+    const kind = (v, k) => window.S4N && S4N.dv && S4N.dv[v] && S4N.dv[v][2] === k;
+    $('dynCount').textContent = X(`存档里有 ${list.length} 个世家，按声望排序。点名字可以在族谱里查看。`, `${num(list.length, 'dynasty', 'dynasties')} in this save, by prestige. Click a name to see them in the family tree.`);
+    $('dynBody').innerHTML = [...list].sort((a, b) => (b.prestige || 0) - (a.prestige || 0)).map(d => {
+      const mem = [...d.members].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+      const rows = [
+        [X('家主', 'Head'), who(d.head)], [X('继承人', 'Heir'), who(d.heir)],
+        [X('成员', 'Members'), mem.map(m => who(m.id) + (m.black ? ` <span class="chip grey">${X('害群之马', 'Black sheep')}</span>` : '')).filter(Boolean).join(LIST())],
+        [X('理想', 'Ideals'), d.values.filter(v => kind(v, 1)).map(valName).join(LIST())],
+        [X('技能', 'Skills'), d.values.filter(v => kind(v, 2)).map(valName).join(LIST())],
+        [X('加成', 'Perks'), perkList(d.perks).map(k => `<span title="${esc(k.desc)}">${esc(k.name)}</span>`).join(LIST())],
+        [X('盟友', 'Allies'), dn(d.allies)], [X('对手', 'Rivals'), dn(d.rivals)]].filter(r => r[1]);
+      return `<div class="dyn"><div class="dh"><b>${esc(dynName(d))}</b>${d.prestige != null ? `<span class="chip green">${X('声望', 'Prestige')} ${Math.round(d.prestige).toLocaleString()}</span>` : ''}<span class="chip">${X(`${d.members.length} 人`, num(d.members.length, 'member', 'members'))}</span></div>`
+        + (d.desc ? `<div class="desc">${esc(d.desc)}</div>` : '')
+        + `<div class="rows">${rows.map(([k, v]) => `<span class="k">${k}</span><span>${v}</span>`).join('')}</div></div>`;
+    }).join('');
+  }
+  $('dynBody').addEventListener('click', (e) => { const a = e.target.closest('[data-focus]'); if (!a) return; e.preventDefault(); showTab('tree'); setFocus(a.dataset.focus); $('treeCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
   function initWorld() {
     const w = W();
@@ -1766,7 +1824,7 @@ const S4G = (() => {
     if (!model) { if (!$('status').classList.contains('err')) status(''); return; }
     const keep = ['lTown', 'sAge', 'sTown'].map(id => [id, $(id).value]), m = matchId, so = simOnly, ho = hhOnly;
     if (doneMsg) status(doneMsg());
-    showStats(); showChosen(); refresh(); initWorld(); initSims();
+    showStats(); showChosen(); refresh(); initWorld(); initSims(); initDyn();
     keep.forEach(([id, v]) => { $(id).value = v; });
     simOnly = so; hhOnly = ho;
     renderLots(); renderHH(); renderSims(); if (m) setMatch(m);
