@@ -1,10 +1,10 @@
 # The Sims 4 Save Viewer / Sims 4 存档查看器
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fdaisukez665.github.io%2FSims4-family-tree%2F&label=website)](https://daisukez665.github.io/Sims4-family-tree/)
-[![pages-build-deployment](https://github.com/Daisukez665/Sims4-family-tree/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/Daisukez665/Sims4-family-tree/actions/workflows/pages/pages-build-deployment)
-[![Last commit](https://img.shields.io/github/last-commit/Daisukez665/Sims4-family-tree)](https://github.com/Daisukez665/Sims4-family-tree/commits/main)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fdaisukez665.github.io%2FTheSims4-save-viewer%2F&label=website)](https://daisukez665.github.io/TheSims4-save-viewer/)
+[![pages-build-deployment](https://github.com/Daisukez665/TheSims4-save-viewer/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/Daisukez665/TheSims4-save-viewer/actions/workflows/pages/pages-build-deployment)
+[![Last commit](https://img.shields.io/github/last-commit/Daisukez665/TheSims4-save-viewer)](https://github.com/Daisukez665/TheSims4-save-viewer/commits/main)
 
-**Website / 网页地址: https://daisukez665.github.io/Sims4-family-tree/**
+**Website / 网页地址: https://daisukez665.github.io/TheSims4-save-viewer/**
 
 [English](#english) | [中文](#中文)
 
