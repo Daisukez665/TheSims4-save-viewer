@@ -21,6 +21,7 @@ Everything runs locally in your browser. Your save file is never uploaded.
 - **Family tree viewer.** Pick any Sim to see their ancestors, siblings, partners and descendants. Click a Sim to move the view to them.
 - **Towns and lots.** Browse every lot by town, with its residents, bedrooms and bathrooms, number of objects and total object price. Filter for occupied lots, vacant houses, empty land, apartment units and lots with very little furniture.
 - **Households.** See every household with its members, home address and funds. Click a member to open their family tree.
+- **Profile cards.** Click a Sim again in the family tree to open their profile, with the game portrait if the save has one, career, aspiration, traits, relationships, family, past lives and dynasty.
 - **Dynasties.** For Royalty & Legacy, see every dynasty in the save with its head, heir, members, prestige, ideals, skills, unlocked perks, allies and rivals.
 - **GEDCOM export** with parents, marriages and death status.
 - **Export scope.** Export every Sim with a family or marriage link, every Sim in the save, or only the family of one chosen Sim.
@@ -60,6 +61,7 @@ The save file structure is based on the protobuf schema in [ts4-save-data-reader
 - **族谱查看。** 选中任意一个小人，查看他的祖先、兄弟姐妹、配偶和子孙。点击其他小人可以切换中心。
 - **城镇与用地。** 按城镇浏览所有用地，查看住户、几房几卫、物品数量和物品总价。可以筛选有人住的用地、空房、空地、公寓单元和家具很少的房子。
 - **家庭。** 查看所有家庭的成员、住址和存款。点击成员可以打开他的族谱。
+- **资料卡。** 在族谱里再点一次小人，可打开其资料卡，列出游戏头像（如存档中有）、职业、抱负、特征、感情状况、家人、前世和所属世家。
 - **世家。** 查看存档里所有世家的家主、继承人、成员、声望、理想、技能、已解锁的加成、盟友和对手。
 - **导出 GEDCOM**，包括父母、婚姻关系和去世状态。
 - **导出范围。** 可以导出所有有亲属或婚姻关系的小人、存档里的全部小人，或者只导出某个小人所在的家族。

@@ -107,6 +107,38 @@
   td.sm { font-size: 13px; color: var(--muted); }
   .chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 20px; background: var(--soft); color: var(--blue); margin: 1px 2px; white-space: nowrap; }
   .dyn { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+  dialog.pc { border: 0; padding: 0; border-radius: 22px; width: min(680px, 95vw); max-height: 90vh; background: var(--card); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.4); }
+  dialog.pc[open] { display: flex; flex-direction: column; }
+  dialog.pc::backdrop { background: rgba(20,28,22,.5); }
+  .pc .dh { background: color-mix(in srgb, var(--accent) 14%, var(--card)); border-bottom: 1px solid var(--line); padding: 22px 22px 18px; display: flex; gap: 16px; align-items: center; }
+  .pc .av { width: 96px; height: 96px; border-radius: 50%; flex: none; border: 3px solid var(--card); background: var(--soft); object-fit: cover; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: #fff; }
+  .pc .av.main { border-color: #d4a20f; }
+  .pc h3 { margin: 0; font-size: 24px; line-height: 1.2; }
+  .pc .dh p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .pc .phacts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .pc .x { margin-left: auto; align-self: flex-start; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); font-size: 22px; cursor: pointer; flex: none; }
+  .pc .db { padding: 18px 22px 24px; overflow: auto; }
+  .pc h4 { margin: 18px 0 8px; font-size: 14px; color: var(--muted); font-weight: 500; }
+  .pc h4:first-child { margin-top: 0; }
+  .pc .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pc .tag { padding: 5px 13px; border-radius: 16px; background: var(--soft); font-size: 14px; }
+  .pc .tag.t { background: color-mix(in srgb, var(--accent) 18%, var(--card)); color: var(--grd); font-weight: 500; }
+  .pc .tag.j { background: color-mix(in srgb, #e7a92e 20%, var(--card)); }
+  .pc .tag.gold { background: color-mix(in srgb, #d4a20f 22%, var(--card)); color: #8a6a00; font-weight: 600; }
+  .pc .tag small { color: var(--muted); margin-left: 4px; }
+  .pc .tl { font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+  .pc .rel { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 8px 10px; align-items: start; font-size: 15px; margin: 0; }
+  .pc .rel dt { color: var(--muted); }
+  .pc .rel dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pc .lk { border: 1px solid var(--line); background: var(--card); color: var(--grd); border-radius: 14px; padding: 3px 11px; font: inherit; font-size: 14px; cursor: pointer; }
+  .pc .lk:hover { background: var(--hit); }
+  .pc .life { font-size: 14px; line-height: 1.9; }
+  .pc textarea { width: 100%; min-height: 90px; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); resize: vertical; }
+  .pc .days { margin-top: 8px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pc .days input { width: 80px; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .pc .foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+  .pc details summary { cursor: pointer; color: var(--grd); font-size: 14px; margin-top: 10px; }
+  @media (max-width: 560px) { .pc .dh { flex-wrap: wrap; } .pc .av { width: 76px; height: 76px; } }
   .dyn .dh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .dyn .dh b { font-size: 17px; }
   .dyn .desc { color: var(--muted); font-size: 13px; margin: 6px 0; }
@@ -193,7 +225,8 @@ function track(name, title) {
       </div>
       <div class="treewrap" id="treewrap"></div>
       <div id="treeInfo" class="treeinfo"></div>
-      <div class="legend">点击任意小人切换中心，可拖动画面浏览。实线是配偶，虚线是未婚伴侣，点线是前配偶。<i style="background:#2f6fe0"></i>男<i style="background:#e0559a"></i>女<i style="background:var(--dead)"></i>已去世<i style="border:1px dashed var(--muted)"></i>已被游戏清除</div>
+      <dialog class="pc" id="pcDlg"><div class="dh" id="pcHead"></div><div class="db" id="pcBody"></div></dialog>
+      <div class="legend">点击任意小人切换中心，再点一次打开资料卡。可拖动画面浏览。实线是配偶，虚线是未婚伴侣，点线是前配偶。<i style="background:#2f6fe0"></i>男<i style="background:#e0559a"></i>女<i style="background:var(--dead)"></i>已去世<i style="border:1px dashed var(--muted)"></i>已被游戏清除</div>
     </div>
 
     </div>
@@ -358,7 +391,7 @@ const EN = {
  "放大": "Zoom in",
  "缩小": "Zoom out",
  "居中": "Centre",
- "点击任意小人切换中心，可拖动画面浏览。实线是配偶，虚线是未婚伴侣，点线是前配偶。": "Click a Sim to centre the tree on them. Drag to move around. Solid line: spouse. Dashed line: unmarried partner. Dotted line: former spouse.",
+ "点击任意小人切换中心，再点一次打开资料卡。可拖动画面浏览。实线是配偶，虚线是未婚伴侣，点线是前配偶。": "Click a Sim to centre the tree on them, and click again to open their profile. Drag to move around. Solid line: spouse. Dashed line: unmarried partner. Dotted line: former spouse.",
  "男": "Male",
  "女": "Female",
  "已去世": "Deceased",
@@ -625,6 +658,15 @@ const S4G = (() => {
   const td = new TextDecoder('utf-8');
   const str = (buf, e) => (e && e.wt === 2 ? td.decode(buf.subarray(e.s, e.e)) : '');
   const sub = (buf, e) => (e && e.wt === 2 ? parse(buf, e.s, e.e) : null);
+  function packed(buf, list) {
+    const out = [];
+    for (const e of list) {
+      if (e.wt === 2) { let p = e.s; while (p < e.e) { const v = varint(buf, p); p = v.pos; out.push((BigInt(v.hi) << 32n | BigInt(v.lo)).toString()); } }
+      else { const v = u64(buf, e); if (v) out.push(v); }
+    }
+    return out;
+  }
+  const ROM_BITS = new Set(['15822', '15818', '99616', '15816', '99429', '15825', '15815', '15811', '15812', '15814', '15817', '102081', '102911', '500440', '104161', '491011', '34619']);
 
   // ---------- inflate ----------
   async function inflate(bytes) {
@@ -731,15 +773,26 @@ const S4G = (() => {
         fiance: u64(b, first(s, 68)),
         species: num(b, first(s, 60)) || 1,
         dead: false, deathType: 0, kinds: [],
+        aspiration: u64(b, first(s, 34)), careers: [], careerHist: [], traits: [],
         rel: {},   // relation_type -> sim id
         inSave: true,
       };
       if (!sim.household && sim.householdId) sim.household = households.get(sim.householdId) || '';
       if (sim.spouse === '0') sim.spouse = null;
       if (sim.fiance === '0') sim.fiance = null;
+      // reincarnation (Life & Death): gameplay_data 47 > 29 > 1 is the Sim of the past life
+      try { const gd = sub(b, first(s, 47)), rc = gd && sub(b, first(gd, 29)), past = rc && u64(b, first(rc, 1)); if (past && past !== '0') sim.pastLife = past; } catch (e) { /* optional */ }
       if (attrs) {
         const death = sub(b, first(attrs, 7));
         if (death) { sim.deathType = num(b, first(death, 1)) || 0; sim.dead = sim.deathType > 0; }
+        try {
+          const car = sub(b, first(attrs, 12));
+          const cj = (c) => ({ id: u64(b, first(c, 1)), track: u64(b, first(c, 2)), tl: num(b, first(c, 3)) || 0, level: (num(b, first(c, 4)) || num(b, first(c, 3)) || 0) });
+          for (const ce of all(car, 1)) sim.careers.push(cj(sub(b, ce)));
+          sim.careerHist = all(car, 2).map(ce => cj(sub(b, ce)));
+          const ret = u64(b, first(car, 3)); if (ret && ret !== '0') sim.retired = { id: ret, track: u64(b, first(car, 8)) };
+          const tk = sub(b, first(attrs, 10)); if (tk) sim.traits = packed(b, all(tk, 1));
+        } catch (e) { /* extra details are optional */ }
         try { sim.kinds = kindsOf(b, attrs); } catch (e) { /* 读不出种族就当人类 */ }
         const gen = sub(b, first(attrs, 14));
         for (const fe of all(gen, 1)) {
@@ -809,6 +862,28 @@ const S4G = (() => {
         });
       }
     } catch (e) { /* dynasties are optional */ }
+    // romantic status bits (married, engaged, widowed, divorced…) for each pair
+    model.romance = [];
+    try {
+      const slot = sub(b, first(top, 2)), gpd = slot && sub(b, first(slot, 8)), rs = gpd && sub(b, first(gpd, 13));
+      for (const re of all(rs, 1)) {
+        const r = sub(b, re); if (!r) continue;
+        const bits = [];
+        for (const f of [3, 4, 5]) { const d = sub(b, first(r, f)); if (d) bits.push(...packed(b, all(d, 1))); }
+        const rom = bits.filter(x => ROM_BITS.has(x));
+        if (rom.length) model.romance.push([u64(b, first(r, 1)) + '|' + u64(b, first(r, 2)), [...new Set(rom)]]);
+      }
+    } catch (e) { /* relationships are optional */ }
+    // past life and later lives
+    for (const p of model.people.values()) if (p.pastLife && model.people.has(p.pastLife) && p.pastLife !== p.id) (model.people.get(p.pastLife).nextLives = model.people.get(p.pastLife).nextLives || []).push(p.id);
+    // portraits the game keeps in the save (JPEG with its alpha mask inside), only for some Sims
+    model.portraits = new Map();
+    try {
+      for (const en of entries.filter(e => e.type === 0x15)) {
+        const id = (BigInt(en.instEx) << 32n | BigInt(en.inst)).toString();
+        if (sims.has(id)) { const d = await get(en); if (d && d.length > 100) model.portraits.set(id, d); }
+      }
+    } catch (e) { /* portraits are optional */ }
     try { model.world = await loadWorld(b, top, entries, get, sims, log); } catch (e) { console.warn('world', e); model.world = null; }
     return model;
   }
@@ -1126,6 +1201,7 @@ const S4G = (() => {
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
       model = await S4G.load(buf, (m) => status(m));
+      await attachPortraits(model);
       rootId = null; $('chosen').innerHTML = '';
       showStats();
       refresh();
@@ -1390,7 +1466,8 @@ const S4G = (() => {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (model && focusId) renderTree(); });
   $('treewrap').addEventListener('click', (e) => {
     if (dragMoved) return;
-    const g = e.target.closest('.tc'); if (g) setFocus(g.dataset.id);
+    const g = e.target.closest('.tc'); if (!g) return;
+    if (g.dataset.id === focusId) openCard(g.dataset.id); else setFocus(g.dataset.id);
   });
   let dragging = false, dragMoved = false, sx0, sy0, sl0, st0;
   $('treewrap').addEventListener('mousedown', (e) => { dragging = true; dragMoved = false; sx0 = e.clientX; sy0 = e.clientY; sl0 = $('treewrap').scrollLeft; st0 = $('treewrap').scrollTop; });
@@ -1665,7 +1742,7 @@ const S4G = (() => {
     const box = $('treeInfo'); if (!box) return;
     const p = focusId && model.people.get(focusId), s = p && simInfo.get(focusId);
     if (!p) { box.innerHTML = ''; return; }
-    if (!s) { box.innerHTML = `<b>${esc(nameOf(p))}</b> <span class="chip grey">${X('已被游戏清除，没有更多资料', 'Removed by the game. No other details.')}</span>`; return; }
+    if (!s) { box.innerHTML = `<b>${esc(nameOf(p))}</b> <span class="chip grey">${X('已被游戏清除，没有更多资料', 'Removed by the game. No other details.')}</span><span class="acts"><button class="btn-s" data-card="${p.id}">${X('资料卡', 'Profile')}</button></span>`; return; }
     const pr = model.parents.get(p.id) || {};
     const both = [pr.F, pr.M].filter(Boolean);
     const item = (k, v) => v ? `<span><span class="k">${k}</span>${v}</span>` : '';
@@ -1678,17 +1755,210 @@ const S4G = (() => {
       + item(X('父母', 'Parents'), nameLinks(both))
       + item(X('兄弟姐妹', 'Siblings'), s.sib.length ? s.sib.length + X(' 人', '') : '')
       + item(X('子女', 'Children'), s.kids.length ? s.kids.length + X(' 人', '') : '')
-      + `<span class="acts"><button class="ghost" data-showsim="${p.id}">${X('在小人列表中查看', 'Show in Sims list')}</button>${adult ? `<button class="btn-s" data-match="${p.id}">${X('找对象', 'Find match')}</button>` : ''}</span>`;
+      + `<span class="acts"><button class="btn-s" data-card="${p.id}">${X('资料卡', 'Profile')}</button><button class="ghost" data-showsim="${p.id}">${X('在小人列表中查看', 'Show in Sims list')}</button>${adult ? `<button class="btn-s" data-match="${p.id}">${X('找对象', 'Find match')}</button>` : ''}</span>`;
   }
   function showSimInList(id) {
     simOnly = id; showTab('sims'); renderSims();
     document.querySelector('[data-panel=sims] .card:nth-of-type(2)').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('treeInfo').addEventListener('click', (e) => {
+    const cd = e.target.closest('[data-card]'); if (cd) { openCard(cd.dataset.card); return; }
     const a = e.target.closest('[data-showsim]'); if (a) { showSimInList(a.dataset.showsim); return; }
     const m = e.target.closest('[data-match]'); if (m) { showTab('sims'); setMatch(m.dataset.match); $('matchCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const h = e.target.closest('[data-hh]'); if (h) { hhOnly = h.dataset.hh; renderHH(); showTab('hh'); return; }
     const f = e.target.closest('[data-focus]'); if (f) setFocus(f.dataset.focus);
+  });
+
+  // ================= profile card (like the NPC directory) =================
+  const PH = 128;
+  const toBitmap = (bytes, type) => createImageBitmap(new Blob([bytes], { type }));
+  function canvasURL(c) {
+    let u = ''; try { u = c.toDataURL('image/webp', 0.85); } catch (e) { /* ignore */ }
+    return u.startsWith('data:image/webp') ? u : c.toDataURL('image/jpeg', 0.85);
+  }
+  // game portrait: 256 x 256 half body. Keep the head and shoulders, with the transparent edges filled.
+  async function portraitURL(bytes) {
+    const img = await toBitmap(bytes, 'image/jpeg');
+    const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    let i = -1;
+    for (let k = 0; k < Math.min(bytes.length - 8, 64); k++) if (bytes[k] === 0x41 && bytes[k + 1] === 0x4C && bytes[k + 2] === 0x46 && bytes[k + 3] === 0x41) { i = k; break; }
+    if (i >= 0) {
+      const n = (bytes[i + 4] << 24 | bytes[i + 5] << 16 | bytes[i + 6] << 8 | bytes[i + 7]) >>> 0;
+      const m = await toBitmap(bytes.subarray(i + 8, i + 8 + n), 'image/png');
+      const mc = document.createElement('canvas'); mc.width = W; mc.height = H;
+      const mg = mc.getContext('2d'); mg.drawImage(m, 0, 0, W, H);
+      const a = mg.getImageData(0, 0, W, H).data, d = g.getImageData(0, 0, W, H);
+      for (let p = 0; p < a.length; p += 4) d.data[p + 3] = a[p];
+      g.putImageData(d, 0, 0);
+    }
+    const out = document.createElement('canvas'); out.width = out.height = PH;
+    const og = out.getContext('2d'); og.fillStyle = '#e8f3e4'; og.fillRect(0, 0, PH, PH);
+    const side = Math.round(W * 0.7), sx = Math.round((W - side) / 2);
+    og.drawImage(c, sx, 0, side, side, 0, 0, PH, PH);
+    return canvasURL(out);
+  }
+  async function attachPortraits(m) {
+    if (!m || !m.portraits || !m.portraits.size) return;
+    for (const [id, bytes] of m.portraits) {
+      const p = m.people.get(id); if (!p) continue;
+      try { p.photo = await portraitURL(bytes); } catch (e) { /* skip bad image */ }
+    }
+    m.portraits = null;
+  }
+  // names from the game files (game-names.js)
+  const N = () => window.S4N || null;
+  const gnm = (a) => (a ? X(a[0] || a[1], a[1] || a[0]) : '');
+  const teen = (age) => age === '青少年';
+  const fixName = (t, sex, age) => String(t || '')
+    .replace(/\{M0\.([^}]*)\}/g, sex === 'F' ? '' : '$1').replace(/\{F0\.([^}]*)\}/g, sex === 'F' ? '$1' : '')
+    .replace(/\{T0\.([^}]*)\}/g, teen(age) ? '$1' : '').replace(/\{DAE0\.([^}]*)\}/g, teen(age) ? '' : '$1')
+    .replace(/\{[^}]*\}/g, '').trim();
+  function careerText(c, sex, age, withTitle = true) {
+    const D = N(); if (!D || !c) return '';
+    const info = D.c[c.id]; if (!info) return '';
+    const t = D.t[c.track] || D.t[info[0]]; if (!t) return '';
+    let s = fixName(gnm(t), sex, age);
+    if (withTitle) {
+      const titles = X(t[2], t[3]) || [], i = c.track && D.t[c.track] ? c.tl : (c.level || 1) - 1;
+      const title = fixName(titles[i] || '', sex, age);
+      if (title && title !== s) s += X('：', ': ') + title;
+      if (c.level) s += X(`（${c.level} 级）`, ` (level ${c.level})`);
+    }
+    return s;
+  }
+  const careerCat = (c) => { const D = N(); return D && D.c[c.id] ? D.c[c.id][1] : -1; };
+  const shownCareer = (c) => ![0, 6].includes(careerCat(c));
+  const aspText = (p) => { const D = N(); return D && p.aspiration && D.a[p.aspiration] ? gnm(D.a[p.aspiration]) : ''; };
+  const TRAIT_GROUPS = [
+    [[0], '性格特征', 'Traits'], [[21], '生活方式', 'Lifestyles'], [[29], '恐惧', 'Fears'], [[6], '抱负奖励特征', 'Aspiration reward traits'],
+    [[1, 30, 35, 36, 10], '奖励特征', 'Reward traits'], [[18], '学位', 'Degrees'], [[26, 27, 28, 12, 5], '其他', 'Other'],
+    [[33], '婴幼儿特征', 'Infant and toddler traits'], [[22], '喜欢', 'Likes'], [[23], '不喜欢', 'Dislikes']];
+  function traitGroups(p) {
+    const D = N(); if (!D) return [];
+    const by = {};
+    for (const id of p.traits || []) { const t = D.r[id]; if (t) (by[t[2]] = by[t[2]] || []).push(fixName(gnm(t), p.sex, p.age)); }
+    return TRAIT_GROUPS.map(([cats, zh, en], i) => [X(zh, en), [...new Set(cats.flatMap(c => by[c] || []))], i]).filter(g => g[1].length);
+  }
+  // romantic status with each partner, from the relationship bits
+  const ROM_KIND = [['spouse', ['15822', '15818', '99616']], ['late', ['102081', '102911', '500440', '104161']], ['engaged', ['15816', '99429']],
+    ['partner', ['15825']], ['divorced', ['15815']], ['ex', ['15811', '15812', '15814', '15817']], ['secret', ['491011']], ['affair', ['34619']]];
+  function romanceOf(id) {
+    const out = {}; for (const [k] of ROM_KIND) out[k] = [];
+    for (const [pair, bits] of model.romance || []) {
+      const [a, c] = pair.split('|'); if (a !== id && c !== id) continue;
+      const other = a === id ? c : a;
+      let kind = (ROM_KIND.find(([, ids]) => ids.some(x => bits.includes(x))) || [])[0];
+      if (kind === 'late') { const me = model.people.get(id), o = model.people.get(other); if (me && me.dead && !(o && o.dead)) kind = 'spouse'; }
+      if (kind) out[kind].push(other);
+    }
+    return out;
+  }
+  function livesOf(id) {
+    const P = model.people, seen = new Set();
+    let first = id;
+    while (P.get(first) && P.get(first).pastLife && P.has(P.get(first).pastLife) && !seen.has(first)) { seen.add(first); first = P.get(first).pastLife; }
+    const out = [], walk = (x, depth) => { if (out.includes(x) || depth > 30) return; out.push(x); for (const n of (P.get(x) && P.get(x).nextLives) || []) walk(n, depth + 1); };
+    walk(first, 0);
+    return out;
+  }
+  function coParentsOf(id) {
+    const sp = new Set([...(spouseMap.get(id) || []), ...((simInfo.get(id) || {}).ex || [])]), out = new Set();
+    for (const c of kids.get(id) || []) { const q = model.parents.get(c) || {}; for (const x of [q.M, q.F]) if (x && x !== id && !sp.has(x)) out.add(x); }
+    return [...out];
+  }
+  function spouseLine(id) {
+    const ro = romanceOf(id), nm2 = (ids) => ids.map(x => esc(nameOf(model.people.get(x)))).join(LIST());
+    const sp = [...new Set([...ro.spouse, ...(spouseMap.get(id) || [])])].filter(x => ![...ro.late, ...ro.divorced, ...ro.ex].includes(x));
+    if (sp.length) return X('已婚', 'Married') + ' · ' + nm2(sp);
+    if (ro.engaged.length) return X('已订婚', 'Engaged') + ' · ' + nm2(ro.engaged);
+    if (ro.late.length) return X('丧偶', 'Widowed') + ' · ' + X('已故配偶 ', 'late spouse ') + nm2(ro.late);
+    if (ro.partner.length) return X('恋爱中', 'Dating') + ' · ' + nm2(ro.partner);
+    if (ro.divorced.length) return X('离异', 'Divorced') + ' · ' + X('前配偶 ', 'former spouse ') + nm2(ro.divorced);
+    return simInfo.get(id) ? marText(id) : '';
+  }
+  function familyOf(id) {
+    const s = simInfo.get(id), par = model.parents.get(id) || {};
+    const has = (x) => x && model.people.has(x);
+    const sib = s ? s.sib : (() => { const o = new Set(); for (const x of [par.M, par.F]) if (x) for (const c of kids.get(x) || []) if (c !== id) o.add(c); return [...o]; })();
+    const ro = romanceOf(id), used = new Set();
+    const take = (ids) => [...new Set(ids)].filter(x => has(x) && !used.has(x) && used.add(x));
+    const late = take(ro.late), divorced0 = take(ro.divorced), ex = take(ro.ex), spouse = take([...ro.spouse, ...(spouseMap.get(id) || [])]), engaged = take([...ro.engaged, s && s.fiance]),
+      partner = take(ro.partner), divorced = [...divorced0, ...take([...(s && s.ex) || [], ...(exMap.get(id) || [])])], lover = take([...ro.secret, ...coParentsOf(id), ...ro.affair]);
+    const me = model.people.get(id);
+    return [[X('配偶', 'Spouse'), spouse], [X('已故配偶', 'Late spouse'), late], [X('未婚夫妻', 'Fiancé(e)'), engaged], [X('恋人', 'Partner'), partner],
+      [X('父亲', 'Father'), [par.F]], [X('母亲', 'Mother'), [par.M]], [X('兄弟姐妹', 'Siblings'), sib], [X('子女', 'Children'), kids.get(id) || []],
+      [X('前配偶', 'Former spouses'), divorced], [X('前任', 'Exes'), ex], [X('暧昧对象', 'Lovers'), lover],
+      [X('前世', 'Past life'), [me.pastLife]], [X('转世', 'Reborn as'), me.nextLives || []]]
+      .map(([k, ids]) => [k, ids.filter(has)]).filter(r => r[1].length);
+  }
+  function dynastiesOf(id) {
+    const out = [];
+    for (const D of (model && model.dynasties) || []) {
+      const m = (D.members || []).find(x => x.id === id);
+      const role = D.head === id ? X('家主', 'Head') : D.heir === id ? X('继承人', 'Heir') : m ? X('成员', 'Member') : '';
+      if (role) out.push({ D, role, rank: m && m.rank, black: m && m.black });
+    }
+    return out;
+  }
+  const avatarHTML = (p, cls = '') => {
+    if (p.photo) return `<img class="av ${cls}" src="${p.photo}" alt="">`;
+    const bg = p.sex === 'M' ? '#2f6fe0' : p.sex === 'F' ? '#e0559a' : '#8b97a6';
+    return `<div class="av ${cls}" style="background:${bg}">${esc([...(p.first || p.last || '?')].find(ch => !/[0-9A-Za-z]/.test(ch)) || (p.first || '?')[0])}</div>`;
+  };
+  let cardId = null;
+  function openCard(id) {
+    const p = model && model.people.get(id); if (!p) return;
+    cardId = id;
+    const s = simInfo.get(id);
+    const subl = [sexLabel[p.sex], tr(p.age), kindText(p), !p.inSave ? X('已被游戏清除', 'Removed by the game') : p.dead ? tr('已去世') : ''].filter(Boolean).join(' · ');
+    const where = [s && s.hh ? (s.hh.name || '') : p.household, s && s.lot ? trName(s.lot.name) + (townName(s.lot.town) ? ' · ' + townName(s.lot.town) : '') : ''].filter(Boolean).join(' · ');
+    const sl = p.inSave ? spouseLine(id) : '';
+    $('pcHead').innerHTML = avatarHTML(p)
+      + `<div style="min-width:0"><h3>${esc(nameOf(p))}${p.dead ? ' ✝' : ''}</h3><p>${esc(subl)}</p>${sl ? `<p>${sl}</p>` : ''}${where ? `<p>${esc(where)}</p>` : ''}</div>`
+      + `<button class="x" data-pc="close" aria-label="${X('关闭', 'Close')}">×</button>`;
+    const tags = (list, cls = '') => list.map(t => `<span class="tag ${cls}">${t}</span>`).join('');
+    const body = [];
+    const dy = dynastiesOf(id).map(x => `<span class="tag ${x.role === X('家主', 'Head') ? 'gold' : ''}">${esc(dynName(x.D))} · ${esc(x.role)}${x.rank ? X(` · 排名第 ${x.rank}`, ` · rank ${x.rank}`) : ''}${x.black ? X(' · 害群之马', ' · black sheep') : ''}</span>`);
+    if (dy.length) body.push(`<h4>${X('世家', 'Dynasty')}</h4><div class="tags">${dy.join('')}</div>`);
+    if (p.inSave) {
+      const jobs = [];
+      for (const c of (p.careers || []).filter(shownCareer)) { const t = careerText(c, p.sex, p.age); if (t) jobs.push(`<span class="tag j">${esc(t)}</span>`); }
+      if (p.retired && careerText(p.retired, p.sex, p.age, false)) jobs.push(`<span class="tag">${esc(X('已退休：', 'Retired: ') + careerText(p.retired, p.sex, p.age, false))}</span>`);
+      const now = new Set((p.careers || []).map(c => c.id + ':' + (c.track || '')));
+      for (const c of (p.careerHist || []).filter(c => shownCareer(c) && careerCat(c) !== 2 && !now.has(c.id + ':' + (c.track || '')))) { const t = careerText(c, p.sex, p.age); if (t) jobs.push(`<span class="tag">${esc(t)}<small>${X('曾任', 'past')}</small></span>`); }
+      const asp = aspText(p); if (asp) jobs.push(`<span class="tag">${esc(X('抱负：', 'Aspiration: ') + asp)}</span>`);
+      if (jobs.length) body.push(`<h4>${X('职业与抱负', 'Career and aspiration')}</h4><div class="tags">${jobs.join('')}</div>`);
+      const groups = traitGroups(p);
+      const main = groups.filter(x => x[2] === 0), mid = groups.filter(x => [1, 2, 3, 5].includes(x[2])), rest = groups.filter(x => ![0, 1, 2, 3, 5].includes(x[2]));
+      if (groups.length) {
+        body.push(`<h4>${X('特征', 'Traits')}</h4>`
+          + (main.length ? `<div class="tags">${tags(main[0][1].map(esc), 't')}</div>` : '')
+          + mid.map(([label, list]) => `<div class="tl">${esc(label)}</div><div class="tags">${tags(list.map(esc))}</div>`).join('')
+          + (rest.length ? `<details><summary>${X('更多特征', 'More traits')}</summary>${rest.map(([label, list]) => `<div class="tl">${esc(label)}</div><div class="tags">${tags(list.map(esc))}</div>`).join('')}</details>` : ''));
+      }
+    }
+    const fam = familyOf(id), lives = livesOf(id);
+    if (fam.length || lives.length >= 3) body.push(`<h4>${X('家人', 'Family')}</h4>`
+      + (fam.length ? `<dl class="rel">${fam.map(([k, ids]) => `<dt>${k}</dt><dd>${ids.map(x => `<button class="lk" data-pcopen="${x}">${esc(nameOf(model.people.get(x)))}</button>`).join('')}</dd>`).join('')}</dl>` : '')
+      + (lives.length >= 3 ? `<div class="tl">${X(`轮回 ${lives.length} 世：`, `${lives.length} lives: `)}${lives.map(x => x === id ? `<b>${esc(nameOf(model.people.get(x)))}</b>` : `<button class="lk" data-pcopen="${x}">${esc(nameOf(model.people.get(x)))}</button>`).join(' → ')}</div>` : ''));
+    if (!p.inSave) body.push(`<div class="tl">${X('游戏已经清除了这个模拟市民，只留下名字和亲属关系。', 'The game has removed this Sim and kept only the name and family links.')}</div>`);
+    const adult = s && s.ageIdx >= 4 && !p.dead;
+    body.push(`<div class="foot"><button class="btn-s" data-pc="tree">${X('在族谱中查看', 'Show in family tree')}</button>${s ? `<button class="ghost" data-pc="list">${X('在小人列表中查看', 'Show in Sims list')}</button>` : ''}${adult ? `<button class="ghost" data-pc="match">${X('找对象', 'Find match')}</button>` : ''}</div>`);
+    $('pcBody').innerHTML = body.join('');
+    if (!$('pcDlg').open) { $('pcDlg').showModal(); track('card-open', '存档查看器：打开资料卡'); }
+    $('pcBody').scrollTop = 0;
+  }
+  function closeCard() { if ($('pcDlg').open) $('pcDlg').close(); }
+  $('pcDlg').addEventListener('click', (e) => {
+    if (e.target === $('pcDlg')) { closeCard(); return; }
+    const o = e.target.closest('[data-pcopen]'); if (o) { openCard(o.dataset.pcopen); return; }
+    const b = e.target.closest('[data-pc]'); if (!b) return;
+    const act = b.dataset.pc, id = cardId;
+    if (act === 'close') closeCard();
+    else if (act === 'tree') { closeCard(); showTab('tree'); setFocus(id); $('treeCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (act === 'list') { closeCard(); showSimInList(id); }
+    else if (act === 'match') { closeCard(); showTab('sims'); setMatch(id); $('matchCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
 
   // ancestors within n generations
