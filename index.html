@@ -1912,7 +1912,8 @@ const S4G = (() => {
     cardId = id;
     const s = simInfo.get(id);
     const subl = [sexLabel[p.sex], tr(p.age), kindText(p), !p.inSave ? X('已被游戏清除', 'Removed by the game') : p.dead ? tr('已去世') : ''].filter(Boolean).join(' · ');
-    const where = [s && s.hh ? (s.hh.name || '') : p.household, s && s.lot ? trName(s.lot.name) + (townName(s.lot.town) ? ' · ' + townName(s.lot.town) : '') : ''].filter(Boolean).join(' · ');
+    const hhN = s && s.hh ? (s.hh.name || '') : p.household;
+    const where = [hhN ? X('家庭：', 'Household: ') + hhN : '', s && s.lot ? X('住址：', 'Home: ') + trName(s.lot.name) + (townName(s.lot.town) ? X('（' + townName(s.lot.town) + '）', ' (' + townName(s.lot.town) + ')') : '') : ''].filter(Boolean).join(X('　', ' · '));
     const sl = p.inSave ? spouseLine(id) : '';
     $('pcHead').innerHTML = avatarHTML(p)
       + `<div style="min-width:0"><h3>${esc(nameOf(p))}${p.dead ? ' ✝' : ''}</h3><p>${esc(subl)}</p>${sl ? `<p>${sl}</p>` : ''}${where ? `<p>${esc(where)}</p>` : ''}</div>`
