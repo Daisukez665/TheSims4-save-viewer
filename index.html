@@ -166,9 +166,14 @@ function gcStart() {
   const g = window.goatcounter, base = g.get_data;
   g.get_data = (v) => { const d = base(v); delete d.q; return d; };
   gcReady = true; g.count(); gcWait.splice(0).forEach((e) => g.count(e));
+  track('viewer-open', '存档查看器：打开页面');
 }
+const LANG_NAME = { zh: '中文', en: 'English', fr: 'Français' };
+function curLang() { try { return LANG; } catch (_) { return 'zh'; } }
 function track(name, title) {
-  const e = { path: name, title: title || name, event: true };
+  // every event carries the page language the visitor is using, e.g. legacy-save-load/en
+  const l = curLang();
+  const e = { path: name + '/' + l, title: (title || name) + ' [' + (LANG_NAME[l] || l) + ']', event: true };
   try { if (gcReady) window.goatcounter.count(e); else if (gcWait.length < 20) gcWait.push(e); } catch (_) {}
 }
 </script>
@@ -1239,7 +1244,7 @@ const S4G = (() => {
       clearTrail();
       indexModel(); zoom = 1; focusId = pickDefaultFocus(); initWorld(); initSims(); initDyn(); showTab('tree');
       doneMsg = () => X('读取完成：', 'Loaded: ') + file.name; status(doneMsg());
-      track('save-load', '存档查看器：读取存档');
+      track('viewer-save-load', '存档查看器：读取存档');
     } catch (err) {
       console.error(err);
       $('loader').classList.remove('done');
@@ -1976,7 +1981,7 @@ const S4G = (() => {
     const adult = s && s.ageIdx >= 4 && !p.dead;
     body.push(`<div class="foot"><button class="btn-s" data-pc="tree">${X('在族谱中查看', 'Show in family tree')}</button>${s ? `<button class="ghost" data-pc="list">${X('在小人列表中查看', 'Show in Sims list')}</button>` : ''}${adult ? `<button class="ghost" data-pc="match">${X('配对', 'Find match')}</button>` : ''}</div>`);
     $('pcBody').innerHTML = body.join('');
-    if (!$('pcDlg').open) { $('pcDlg').showModal(); track('card-open', '存档查看器：打开资料卡'); }
+    if (!$('pcDlg').open) { $('pcDlg').showModal(); track('viewer-card-open', '存档查看器：打开资料卡'); }
     $('pcBody').scrollTop = 0;
   }
   function closeCard() { if ($('pcDlg').open) $('pcDlg').close(); }
@@ -2135,6 +2140,7 @@ const S4G = (() => {
   $('lang').onclick = () => {
     LANG = LANG === 'en' ? 'zh' : 'en';
     try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
+    track('viewer-lang', '存档查看器：切换语言');
     applyStatic();
     ['pick', 'tpick', 'mPick'].forEach(id => { $(id).style.display = 'none'; });
     if (!model) { if (!$('status').classList.contains('err')) status(''); return; }
@@ -2152,7 +2158,7 @@ const S4G = (() => {
 
   $('dl').onclick = async () => {
     const keep = current();
-    track('save-export-ged', '存档查看器：导出 GEDCOM');
+    track('viewer-save-export-ged', '存档查看器：导出 GEDCOM');
     const text = S4G.gedcom(model, keep, { file: fileName });
     let base = fileName || 'sims4';
     if (opts().scope === 'family' && rootId) base += '_' + (model.people.get(rootId).last || 'family');
