@@ -235,7 +235,7 @@ function track(name, title) {
       <div class="card" id="matchCard">
         <h2>配对助手</h2>
         <div class="filters">
-          <div class="tsearch"><input type="search" id="mSearch" placeholder="搜索要找对象的小人" style="width:100%"><div class="pick" id="mPick"></div></div>
+          <div class="tsearch"><input type="search" id="mSearch" placeholder="搜索要配对的小人" style="width:100%"><div class="pick" id="mPick"></div></div>
         </div>
         <div id="mChosen" class="count"></div>
         <div class="filters" id="mOpts">
@@ -272,7 +272,7 @@ function track(name, title) {
         <div class="tablewrap" style="max-height:600px"><table>
           <thead><tr><th>名字</th><th>性别</th><th>年龄段</th><th>种族</th><th>婚姻状态</th><th>家庭</th><th>住址</th><th>父亲</th><th>母亲</th><th>兄弟姐妹</th><th class="num">子女</th><th></th></tr></thead>
           <tbody id="sBody"></tbody></table></div>
-        <p class="legend">婚姻状态来自存档里的配偶、订婚和前配偶记录。恋爱中但还没订婚的情侣，存档里这部分还读不出来，会显示为单身。点名字可以看族谱，点“找对象”会在上面的配对助手里列出候选。</p>
+        <p class="legend">婚姻状态来自存档里的配偶、订婚和前配偶记录。恋爱中但还没订婚的情侣，存档里这部分还读不出来，会显示为单身。点名字可以看族谱，点“配对”会在上面的配对助手里列出候选。</p>
       </div>
     </div>
 
@@ -397,7 +397,7 @@ const EN = {
  "已去世": "Deceased",
  "已被游戏清除": "Removed by the game",
  "配对助手": "Matchmaker",
- "搜索要找对象的小人": "Search for a Sim to find matches for",
+ "搜索要配对的小人": "Search for a Sim to find matches for",
  "同一年龄段": "Same life stage",
  "相邻年龄段": "Same or adjacent life stage",
  "不限年龄段": "Any life stage",
@@ -452,7 +452,7 @@ const EN = {
  "母亲": "Mother",
  "兄弟姐妹": "Siblings",
  "子女": "Children",
- "婚姻状态来自存档里的配偶、订婚和前配偶记录。恋爱中但还没订婚的情侣，存档里这部分还读不出来，会显示为单身。点名字可以看族谱，点“找对象”会在上面的配对助手里列出候选。": "Relationships come from the spouse, engagement and former spouse records in the save. Couples who are dating but not engaged cannot be read yet, so they appear as single. Click a name to see the family tree. Click Find match to list matches in the Matchmaker above.",
+ "婚姻状态来自存档里的配偶、订婚和前配偶记录。恋爱中但还没订婚的情侣，存档里这部分还读不出来，会显示为单身。点名字可以看族谱，点“配对”会在上面的配对助手里列出候选。": "Relationships come from the spouse, engagement and former spouse records in the save. Couples who are dating but not engaged cannot be read yet, so they appear as single. Click a name to see the family tree. Click Find match to list matches in the Matchmaker above.",
  "各城镇概况": "Town overview",
  "城镇": "Town",
  "用地": "Lot",
@@ -1739,7 +1739,7 @@ const S4G = (() => {
       return `<tr${simOnly ? ' class="hl"' : ''}><td><span class="namelink" data-focus="${p.id}">${esc(nameOf(p))}</span>${p.dead ? ' ✝' : ''}</td><td>${sexLabel[p.sex] || ''}</td><td>${esc(tr(p.age))}</td><td>${kindCell(p)}</td><td class="sm">${marText(p.id)}</td>`
         + `<td>${s.hh ? `<span class="namelink" data-hh="${s.hh.id}">${esc(s.hh.name || X('(无名)', '(unnamed)'))}</span>` : ''}</td><td>${addrText(s)}</td>`
         + `<td class="sm">${nameLinks(dads)}</td><td class="sm">${nameLinks(moms)}</td><td class="sm">${nameLinks(s.sib)}</td><td class="num">${s.kids.length || ''}</td>`
-        + `<td>${adult ? `<button class="btn-s" data-match="${p.id}">${X('找对象', 'Find match')}</button>` : ''}</td></tr>`;
+        + `<td>${adult ? `<button class="btn-s" data-match="${p.id}">${X('配对', 'Find match')}</button>` : ''}</td></tr>`;
     }).join('');
   }
   ['sKind', 'sAge', 'sSex', 'sLife', 'sMar', 'sTown', 'sPar', 'sSib', 'sKid', 'sSort', 'sPets'].forEach(id => $(id).addEventListener('change', () => { simOnly = null; renderSims(); }));
@@ -1763,7 +1763,7 @@ const S4G = (() => {
       + item(X('父母', 'Parents'), nameLinks(both))
       + item(X('兄弟姐妹', 'Siblings'), s.sib.length ? s.sib.length + X(' 人', '') : '')
       + item(X('子女', 'Children'), s.kids.length ? s.kids.length + X(' 人', '') : '')
-      + `<span class="acts"><button class="btn-s" data-card="${p.id}">${X('资料卡', 'Profile')}</button><button class="ghost" data-showsim="${p.id}">${X('在小人列表中查看', 'Show in Sims list')}</button>${adult ? `<button class="btn-s" data-match="${p.id}">${X('找对象', 'Find match')}</button>` : ''}</span>`;
+      + `<span class="acts"><button class="btn-s" data-card="${p.id}">${X('资料卡', 'Profile')}</button><button class="ghost" data-showsim="${p.id}">${X('在小人列表中查看', 'Show in Sims list')}</button>${adult ? `<button class="btn-s" data-match="${p.id}">${X('配对', 'Find match')}</button>` : ''}</span>`;
   }
   function showSimInList(id) {
     simOnly = id; showTab('sims'); renderSims();
@@ -1953,7 +1953,7 @@ const S4G = (() => {
       + (lives.length >= 3 ? `<div class="tl">${X(`轮回 ${lives.length} 世：`, `${lives.length} lives: `)}${lives.map(x => x === id ? `<b>${esc(nameOf(model.people.get(x)))}</b>` : `<button class="lk" data-pcopen="${x}">${esc(nameOf(model.people.get(x)))}</button>`).join(' → ')}</div>` : ''));
     if (!p.inSave) body.push(`<div class="tl">${X('游戏已经清除了这个模拟市民，只留下名字和亲属关系。', 'The game has removed this Sim and kept only the name and family links.')}</div>`);
     const adult = s && s.ageIdx >= 4 && !p.dead;
-    body.push(`<div class="foot"><button class="btn-s" data-pc="tree">${X('在族谱中查看', 'Show in family tree')}</button>${s ? `<button class="ghost" data-pc="list">${X('在小人列表中查看', 'Show in Sims list')}</button>` : ''}${adult ? `<button class="ghost" data-pc="match">${X('找对象', 'Find match')}</button>` : ''}</div>`);
+    body.push(`<div class="foot"><button class="btn-s" data-pc="tree">${X('在族谱中查看', 'Show in family tree')}</button>${s ? `<button class="ghost" data-pc="list">${X('在小人列表中查看', 'Show in Sims list')}</button>` : ''}${adult ? `<button class="ghost" data-pc="match">${X('配对', 'Find match')}</button>` : ''}</div>`);
     $('pcBody').innerHTML = body.join('');
     if (!$('pcDlg').open) { $('pcDlg').showModal(); track('card-open', '存档查看器：打开资料卡'); }
     $('pcBody').scrollTop = 0;
@@ -1991,7 +1991,7 @@ const S4G = (() => {
   function setMatch(id) {
     matchId = id;
     const p = model.people.get(id), s = simInfo.get(id);
-    $('mChosen').innerHTML = X('为 ', 'Matches for ') + `<b class="namelink" data-focus="${id}">${esc(nameOf(p))}</b>` + X('（', ' (') + [sexLabel[p.sex] || '', esc(tr(p.age)), kindText(p), marText(id)].filter(Boolean).join(LIST()) + X('）找对象', ')');
+    $('mChosen').innerHTML = X('为 ', 'Matches for ') + `<b class="namelink" data-focus="${id}">${esc(nameOf(p))}</b>` + X('（', ' (') + [sexLabel[p.sex] || '', esc(tr(p.age)), kindText(p), marText(id)].filter(Boolean).join(LIST()) + X('）配对', ')');
     if (s.mar === 'married' || s.mar === 'engaged') $('mChosen').innerHTML += ' <span class="chip grey">' + X('注意：这个小人已经有配偶或未婚夫妻', 'Note: this Sim is already married or engaged') + '</span>';
     renderMatch();
   }
