@@ -71,7 +71,7 @@
   .ghost { background: var(--soft); color: var(--blue); border-radius: 18px; padding: 5px 12px; border: 1px solid var(--line); font-size: 13px; }
   .summary { color: var(--muted); margin-left: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   th { color: var(--ink); font-weight: 700; font-size: 12px; white-space: nowrap; position: sticky; top: 0; background: var(--soft); }
   .tablewrap { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 16px; }
   .tag { font-size: 12px; padding: 1px 7px; border-radius: 20px; background: var(--soft); white-space: nowrap; }
@@ -248,7 +248,7 @@ function track(name, title) {
         </div>
         <div class="count" id="mCount"></div>
         <div class="tablewrap" style="max-height:420px"><table>
-          <thead><tr><th>候选</th><th>性别</th><th>年龄段</th><th>种族</th><th>婚姻状态</th><th>家庭</th><th>住址</th></tr></thead>
+          <thead><tr><th>候选</th><th>性别</th><th>年龄段</th><th>种族</th><th>婚姻状态</th><th>感情经历</th><th>家庭</th><th>同住</th><th>住址</th></tr></thead>
           <tbody id="mBody"></tbody></table></div>
       </div>
 
@@ -416,6 +416,8 @@ const EN = {
  "性别": "Sex",
  "年龄段": "Life stage",
  "婚姻状态": "Relationship",
+ "感情经历": "Romantic history",
+ "同住": "Lives with",
  "住址": "Home",
  "全部小人": "All Sims",
  "全部年龄段": "All life stages",
@@ -909,6 +911,12 @@ const S4G = (() => {
         desc: str(b, first(h, 18)), hidden: num(b, first(h, 26)) === 1, player: num(b, first(h, 31)) === 1, members: [] });
     }
     for (const s of sims.values()) { const h = households.get(s.householdId); if (h) h.members.push(s.id); }
+    // a few premade households only carry an internal key (premadeHouseholdTemplate_…): use the members' surname instead
+    for (const h of households.values()) if (/^premadeHousehold/i.test(h.name || '')) {
+      const cnt = {}; for (const m of h.members) { const l = (sims.get(m) || {}).last; if (l) cnt[l] = (cnt[l] || 0) + 1; }
+      h.name = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0] || '';
+    }
+    for (const s of sims.values()) { const h = households.get(s.householdId); if (h && s.household !== h.name && /^premadeHousehold/i.test(s.household || '')) s.household = h.name; }
     // furniture per zone (resource type 6 = ZoneObjectData, instance = zone id)
     const objs = new Map();
     const zoneRes = entries.filter(e => e.type === 6);
@@ -2015,8 +2023,24 @@ const S4G = (() => {
     $('mBody').innerHTML = L.slice(0, 500).map(p => {
       const s = simInfo.get(p.id);
       return `<tr><td><span class="namelink" data-focus="${p.id}">${esc(nameOf(p))}</span></td><td>${sexLabel[p.sex] || ''}</td><td>${esc(tr(p.age))}</td><td>${kindCell(p)}</td><td class="sm">${marText(p.id)}</td>`
-        + `<td>${s.hh ? `<span class="namelink" data-hh="${s.hh.id}">${esc(s.hh.name || X('(无名)', '(unnamed)'))}</span>` : ''}</td><td>${addrText(s)}</td></tr>`;
+        + `<td class="sm">${romNote(p.id)}</td>`
+        + `<td>${s.hh ? `<span class="namelink" data-hh="${s.hh.id}">${esc(s.hh.name || X('(无名)', '(unnamed)'))}</span>` : ''}</td><td class="sm">${mates(p.id, s)}</td><td>${addrText(s)}</td></tr>`;
     }).join('');
+  }
+  // past and hidden romance for the match list: former spouses, exes, late spouses and lovers
+  function romNote(id) {
+    const ro = romanceOf(id), s = simInfo.get(id) || {}, seen = new Set(spouseMap.get(id) || []);
+    const nm = (ids) => [...new Set(ids)].filter(x => x && model.people.has(x) && !seen.has(x) && seen.add(x)).map(x => `<span class="namelink" data-focus="${x}">${esc(nameOf(model.people.get(x)))}</span>`).join(LIST());
+    return [[X('已故配偶', 'Late spouse'), nm(ro.late)], [X('前配偶', 'Former spouse'), nm([...ro.divorced, ...(s.ex || []), ...(exMap.get(id) || [])])],
+      [X('前任', 'Ex'), nm(ro.ex)], [X('暧昧对象', 'Lover'), nm([...ro.secret, ...coParentsOf(id), ...ro.affair])]]
+      .filter(r => r[1]).map(([k, v]) => `<div><span style="color:var(--muted)">${k}</span> ${v}</div>`).join('');
+  }
+  // other Sims in the same household
+  function mates(id, s) {
+    const m = s && s.hh ? (s.hh.members || []).filter(x => x !== id && model.people.has(x)) : [];
+    if (!m.length) return s && s.hh ? `<span style="color:var(--muted)">${X('独居', 'Alone')}</span>` : '';
+    const shown = m.slice(0, 4).map(x => `<span class="namelink" data-focus="${x}">${esc(nameOf(model.people.get(x)))}</span>`).join(LIST());
+    return shown + (m.length > 4 ? X(` 等 ${m.length} 人`, ` and ${m.length - 4} more`) : '');
   }
   ['mAge', 'mSex', 'mBlood', 'mTown', 'mFree', 'mOtherHH'].forEach(id => $(id).addEventListener('change', renderMatch));
   $('mSearch').addEventListener('input', () => {
