@@ -1941,6 +1941,14 @@ const S4G = (() => {
     return `<div class="av ${cls}" style="background:${bg}">${esc([...(p.first || p.last || '?')].find(ch => !/[0-9A-Za-z]/.test(ch)) || (p.first || '?')[0])}</div>`;
   };
   let cardId = null;
+  // sexual orientation from the hidden traits the game sets in Create a Sim
+  function orientText(t) {
+    const has = (id) => (t || []).includes(id);
+    if (!['276492', '276493', '276494', '276495', '291674', '291675', '292092', '292093', '276496', '276497'].some(has)) return '';
+    const who = (m, f) => { const l = [m && X('男', 'Men'), f && X('女', 'Women')].filter(Boolean); return l.length ? l.join(X('、', ', ')) : X('无', 'None'); };
+    return [X('浪漫：', 'Romance: ') + who(has('276493'), has('276492')), X('嘿咻兴趣：', 'WooHoo: ') + who(has('291674'), has('291675')),
+      has('276496') ? X('探索中', 'Exploring') : has('276497') ? X('未探索', 'Not exploring') : ''].filter(Boolean).join(X('　', ' · '));
+  }
   function openCard(id) {
     const p = model && model.people.get(id); if (!p) return;
     cardId = id;
@@ -1964,6 +1972,8 @@ const S4G = (() => {
       for (const c of (p.careerHist || []).filter(c => shownCareer(c) && careerCat(c) !== 2 && !now.has(c.id + ':' + (c.track || '')))) { const t = careerText(c, p.sex, p.age); if (t) jobs.push(`<span class="tag">${esc(t)}<small>${X('曾任', 'past')}</small></span>`); }
       const asp = aspText(p); if (asp) jobs.push(`<span class="tag">${esc(X('抱负：', 'Aspiration: ') + asp)}</span>`);
       if (jobs.length) body.push(`<h4>${X('职业与抱负', 'Career and aspiration')}</h4><div class="tags">${jobs.join('')}</div>`);
+      const ori = orientText(p.traits);
+      if (ori) body.push(`<h4>${X('性取向', 'Sexual orientation')}</h4><div class="tl">${esc(ori)}</div>`);
       const groups = traitGroups(p);
       const main = groups.filter(x => x[2] === 0), mid = groups.filter(x => [1, 2, 3, 5].includes(x[2])), rest = groups.filter(x => ![0, 1, 2, 3, 5].includes(x[2]));
       if (groups.length) {
