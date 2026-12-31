@@ -1979,7 +1979,8 @@ const S4G = (() => {
       for (const c of (p.careerHist || []).filter(c => shownCareer(c) && careerCat(c) !== 2 && !now.has(c.id + ':' + (c.track || '')))) { const t = careerText(c, p.sex, p.age); if (t) jobs.push(`<span class="tag">${esc(t)}<small>${X('曾任', 'past')}</small></span>`); }
       const asp = aspText(p); if (asp) jobs.push(`<span class="tag">${esc(X('抱负：', 'Aspiration: ') + asp)}</span>`);
       if (jobs.length) body.push(`<h4>${X('职业与抱负', 'Career and aspiration')}</h4><div class="tags">${jobs.join('')}</div>`);
-      const ori = orientText(p.traits);
+      // the game only sets orientation from teen up: younger Sims carry defaults, so leave it out
+      const ori = ['新生儿', '婴儿', '幼儿', '儿童'].includes(p.age) ? '' : orientText(p.traits);
       if (ori) body.push(`<h4>${X('性取向', 'Sexual orientation')}</h4><div class="tl">${esc(ori)}</div>`);
       const groups = traitGroups(p);
       const main = groups.filter(x => x[2] === 0), mid = groups.filter(x => [1, 2, 3, 5].includes(x[2])), rest = groups.filter(x => ![0, 1, 2, 3, 5].includes(x[2]));
